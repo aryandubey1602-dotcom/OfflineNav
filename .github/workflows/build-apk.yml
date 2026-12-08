@@ -7,16 +7,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip project
+        with:
+          fetch-depth: 0
+      - name: Unzip newest project zip
         run: |
-          ZIP="$(ls *.zip | head -1)"
+          ZIP="$(for f in *.zip; do echo "$(git log -1 --format=%ct -- "$f") $f"; done | sort -nr | head -1 | cut -d' ' -f2-)"
           echo "Using $ZIP"
           unzip -q -o "$ZIP" -d src
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - uses: gradle/actions/setup-gradle@v4
       - name: Build
         working-directory: src/OfflineNav
